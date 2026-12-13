@@ -8,7 +8,7 @@ SFX_GAIN_DB = -4
 
 ZOOMS = [(0, 1.0)]
 CUTS = [6.63, 11.60, 19.43, 21.50, 33.53, 40.97, 45.47]
-HOOKQ = [(0.30, 3.75, 'ROZWÓD Z\nNARCYZEM', 99, 'OGRANICZENIE\nWŁADZY', 1.92, 99, 300)]
+COURTS = [(0.30, 3.75, 'WNIOSEK DO SĄDU', [(0.68, 'ROZWÓD Z NARCYZEM'), (1.92, 'OGRANICZENIE WŁADZY')], 'RODZICIELSKIEJ', 2.96, 290)]
 BEHIND = [(4.86, 6.60, ['JEDNA', 'WAŻNA RZECZ'], 470, (244, 122, 58), 118),
           (10.74, 11.58, ['NIE', 'WYSTARCZY'], 470, (244, 122, 58), 140),
           (19.60, 21.45, ['CO MA', 'ZNACZENIE?'], 470, (244, 122, 58), 128),
@@ -21,7 +21,7 @@ SCENES = [(40.97, 45.47, {'fn': 'scene_label_modern', 'tag': 'NARCYZ', 't_lens':
            'msg': [(41.86, 'NIE UDOWADNIAJ'), (42.40, 'ETYKIETY')]})]
 VS += [(45.60, 51.00, 'KONKRETNE\nZACHOWANIA', 45.90, 99, '', 'DOBRO\nDZIECKA', 48.68, 'WPŁYW', 300)]
 
-SFX = [('pop1.wav', 0.32, -21, 'start'), ('whoosh2.wav', 1.92, -22, 'peak'),
+SFX = [('pop1.wav', 0.32, -21, 'start'), ('click1.wav', 1.92, -22, 'start'), ('pop2.wav', 2.96, -22, 'start'),
        ('pop_low.wav', 4.86, -19, 'start'),
        ('msg_sent.wav', 7.62, -23, 'start'), ('msg_in.wav', 9.76, -23, 'start'), ('pop_low.wav', 10.74, -19, 'start'),
        ('pop1.wav', 13.60, -21, 'start'), ('marker_s.wav', 14.70, -26, 'start'), ('pop2.wav', 17.82, -21, 'start'),
