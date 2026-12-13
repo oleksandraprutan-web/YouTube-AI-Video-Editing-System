@@ -27,7 +27,7 @@ SFX = [('pop1.wav', 0.32, -21, 'start'), ('click1.wav', 1.92, -22, 'start'), ('p
        ('pop1.wav', 13.60, -21, 'start'), ('marker_s.wav', 14.70, -26, 'start'), ('pop2.wav', 17.82, -21, 'start'),
        ('pop_low.wav', 19.60, -20, 'start'),
        ('click1.wav', 23.84, -21, 'start'), ('click1.wav', 25.60, -21, 'start'), ('click1.wav', 29.72, -21, 'start'),
-       ('pop1.wav', 34.72, -21, 'start'), ('swipe.wav', 38.78, -24, 'start'),
+       ('pop1.wav', 34.72, -21, 'start'),
        ('whoosh_el.wav', 40.97, -21, 'peak'), ('whoosh1.wav', 42.76, -24, 'peak'), ('click2.wav', 44.80, -21, 'start'),
        ('whoosh_el.wav', 45.47, -22, 'peak'), ('pop1.wav', 45.90, -21, 'start'), ('pop2.wav', 48.68, -21, 'start'),
        ('star_s.wav', 51.20, -26, 'start')]
