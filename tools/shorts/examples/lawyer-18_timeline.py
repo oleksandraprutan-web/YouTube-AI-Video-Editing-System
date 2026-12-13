@@ -19,7 +19,7 @@ NUMLIST = [(23.84, 33.45, [(23.84, 'UTRUDNIA KONTAKT'), (25.60, 'STAWIA WARUNKI'
 TUGS = [(34.70, 40.90, 38.78, 'DZIECKO W KONFLIKCIE', 290)]
 SCENES = [(40.97, 45.47, {'fn': 'scene_label_modern', 'tag': 'NARCYZ', 't_lens': 42.76, 't_x': 44.80,
            'msg': [(41.86, 'NIE UDOWADNIAJ'), (42.40, 'ETYKIETY')]})]
-CHIPS = [(45.60, 51.00, [(45.90, 'KONKRETNE ZACHOWANIA'), (48.68, 'WPŁYW NA DOBRO DZIECKA')], 300)]
+VS += [(45.60, 51.00, 'KONKRETNE\nZACHOWANIA', 45.90, 99, '', 'DOBRO\nDZIECKA', 48.68, 'WPŁYW', 300)]
 
 SFX = [('pop1.wav', 0.32, -21, 'start'), ('whoosh2.wav', 1.92, -22, 'peak'),
        ('pop_low.wav', 4.86, -19, 'start'),

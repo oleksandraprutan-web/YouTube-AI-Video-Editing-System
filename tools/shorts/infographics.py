@@ -2230,3 +2230,64 @@ def highlight_text(t, e, font):
         sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, tt, txt.split(), W / 2, y, size, font, stagger=0.06)
         lay.alpha_composite(_alpha(sub, a))
     return _shadow(lay, 10, 0.6, 5)
+
+
+def power_bar(t, e, font):
+    """dark card: tag chip on top, then a labelled bar that fills to 100% and at t_cut shrinks (orange) with a down arrow"""
+    t0, t1, chip, t_chip, label, t_bar, t_cut, keep, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    bw, bh = 860, 250; x0 = W / 2 - bw / 2; y0 = cy - bh / 2
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a); d = ImageDraw.Draw(lay)
+    kc = ease(t, t_chip, 0.3)
+    if kc > 0:
+        f = font(40); tw = d.textlength(chip, font=f)
+        g = _grad(int(tw + 60), 70); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, 69), 35, fill=int(255 * a * kc)); g.putalpha(m)
+        lay.alpha_composite(g, (int(x0 + 40), int(y0 + 30))); d = ImageDraw.Draw(lay)
+        d.text((x0 + 40 + (tw + 60) / 2, y0 + 66), chip, font=f, fill=(255, 255, 255, int(255 * a * kc)), anchor='mm')
+    kb = ease(t, t_bar, 0.6)
+    if kb > 0:
+        d.text((x0 + 40, y0 + 140), label, font=font(36), fill=(255, 255, 255, int(230 * a * kb)), anchor='lm')
+        by = y0 + 180; bx1 = x0 + bw - 40
+        d.rounded_rectangle((x0 + 40, by, bx1, by + 30), 15, fill=(255, 255, 255, int(50 * a)))
+        kx = ease(t, t_cut, 0.6)
+        full = (bx1 - x0 - 40) * kb; cur = full * (1 - (1 - keep) * kx)
+        if cur > 6:
+            if kx > 0:
+                g = _grad(int(cur), 30); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, int(cur) - 1, 29), 15, fill=int(255 * a)); g.putalpha(m)
+                lay.alpha_composite(g, (int(x0 + 40), int(by))); d = ImageDraw.Draw(lay)
+            else:
+                d.rounded_rectangle((x0 + 40, by, x0 + 40 + cur, by + 30), 15, fill=(255, 255, 255, int(255 * a)))
+        if kx > 0:
+            ax = bx1 - 30; ay = y0 + 135
+            d.line((ax, ay - 30, ax, ay + 10 * kx), fill=ORANGE + (int(255 * a * kx),), width=10)
+            d.polygon([(ax - 20, ay + 5), (ax + 20, ay + 5), (ax, ay + 30)], fill=ORANGE + (int(255 * a * kx),))
+            pct = f'{int(round(100 * (1 - (1 - keep) * kx)))}%'
+            d.text((ax - 40, ay), pct, font=font(40), fill=ORANGE + (int(255 * a * kx),), anchor='rm')
+    return _shadow(lay)
+
+
+def court_card(t, e, font):
+    """dark 'document' card: header row with doc icon + small caption, title lines kinetic, bottom orange pill"""
+    t0, t1, caption, lines, pill, t_pill, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.4)
+    bw, bh = 820, 300; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 + 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a * k); d = ImageDraw.Draw(lay)
+    # doc icon
+    ix, iy = x0 + 70, y0 + 70
+    d.rounded_rectangle((ix - 26, iy - 34, ix + 26, iy + 34), 8, fill=(255, 255, 255, int(255 * a * k)))
+    for j in range(3): d.line((ix - 14, iy - 14 + j * 14, ix + 14, iy - 14 + j * 14), fill=NAVY + (int(255 * a * k),), width=4)
+    d.text((ix + 55, iy), caption, font=font(32), fill=ORANGE + (int(255 * a * k),), anchor='lm')
+    sub = Image.new('RGBA', (W, H))
+    for j, (tt, ln) in enumerate(lines):
+        _kinetic(sub, t, tt, ln.split(), W / 2, y0 + 150 + j * 62, 50, font, stagger=0.06)
+    lay.alpha_composite(_alpha(sub, a))
+    kp = ease(t, t_pill, 0.3)
+    if kp > 0:
+        f = font(36); tw = d.textlength(pill, font=f)
+        py = y0 + bh - 10
+        g = _grad(int(tw + 60), 70); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, 69), 35, fill=int(255 * a * kp)); g.putalpha(m)
+        lay.alpha_composite(g, (int(W / 2 - (tw + 60) / 2), int(py - 35))); d = ImageDraw.Draw(lay)
+        d.text((W / 2, py + 1), pill, font=f, fill=(255, 255, 255, int(255 * a * kp)), anchor='mm')
+    return _shadow(lay)
