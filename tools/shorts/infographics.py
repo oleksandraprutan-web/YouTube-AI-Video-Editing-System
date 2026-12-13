@@ -1952,3 +1952,115 @@ def hook_question(t, e, font):
         d.ellipse((qx - r, qy - r, qx + r, qy + r), fill=(255, 255, 255, int(255 * a)))
         d.text((qx, qy + 4), '?', font=font(int(90 * (0.5 + 0.5 * kq))), fill=NAVY + (int(255 * a),), anchor='mm')
     return _shadow(lay)
+
+
+def _suitcase(d, cx, cy, s, a, col=ORANGE):
+    """simple suitcase icon: body + handle + two straps"""
+    w, h = 1.0 * s, 0.72 * s
+    d.rounded_rectangle((cx - 0.22 * s, cy - h / 2 - 0.18 * s, cx + 0.22 * s, cy - h / 2 + 0.04 * s), int(0.08 * s), outline=(255, 255, 255, int(255 * a)), width=max(4, int(0.05 * s)))
+    d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), int(0.12 * s), fill=col + (int(255 * a),))
+    for dx in (-0.25, 0.25):
+        d.rectangle((cx + dx * s - 0.03 * s, cy - h / 2, cx + dx * s + 0.03 * s, cy + h / 2), fill=NAVY + (int(200 * a),))
+
+
+def _icon_item(d, kind, cx, cy, s, a, font=None):
+    c = (255, 255, 255, int(255 * a)); n = NAVY + (int(255 * a),)
+    if kind == 'book':
+        d.rounded_rectangle((cx - 0.42 * s, cy - 0.5 * s, cx + 0.42 * s, cy + 0.5 * s), int(0.08 * s), fill=c)
+        d.rectangle((cx - 0.42 * s, cy - 0.5 * s, cx - 0.28 * s, cy + 0.5 * s), fill=ORANGE + (int(255 * a),))
+        for j in range(3): d.line((cx - 0.15 * s, cy - 0.25 * s + j * 0.18 * s, cx + 0.3 * s, cy - 0.25 * s + j * 0.18 * s), fill=n, width=max(3, int(0.05 * s)))
+    elif kind == 'toy':   # teddy bear
+        for ex in (-0.3, 0.3): d.ellipse((cx + ex * s - 0.15 * s, cy - 0.55 * s, cx + ex * s + 0.15 * s, cy - 0.25 * s), fill=c)
+        d.ellipse((cx - 0.33 * s, cy - 0.48 * s, cx + 0.33 * s, cy + 0.12 * s), fill=c)
+        d.ellipse((cx - 0.42 * s, cy - 0.02 * s, cx + 0.42 * s, cy + 0.55 * s), fill=c)
+        for ex in (-0.12, 0.12): d.ellipse((cx + ex * s - 0.04 * s, cy - 0.25 * s, cx + ex * s + 0.04 * s, cy - 0.17 * s), fill=n)
+        d.ellipse((cx - 0.07 * s, cy - 0.12 * s, cx + 0.07 * s, cy - 0.02 * s), fill=ORANGE + (int(255 * a),))
+    elif kind == 'shirt':
+        p = [(-0.2, -0.5), (-0.5, -0.32), (-0.38, -0.08), (-0.28, -0.14), (-0.28, 0.5), (0.28, 0.5), (0.28, -0.14), (0.38, -0.08), (0.5, -0.32), (0.2, -0.5), (0.1, -0.38), (-0.1, -0.38)]
+        d.polygon([(cx + x * s, cy + y * s) for x, y in p], fill=c)
+        if font: d.text((cx, cy + 0.08 * s), '7', font=font(int(0.42 * s)), fill=ORANGE + (int(255 * a),), anchor='mm')
+
+
+def scene_suitcase_modern(t, e, font):
+    """blue-placeholder animation: 'co tydzień' week strip, suitcase shuttles between two homes, forgotten items get crossed"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0)
+    k = ease(t, t0, 0.4)
+    sub = Image.new('RGBA', (W, H))
+    for li, ln in enumerate(cfg['title'].split('\n')):
+        _kinetic(sub, t, t0 + 0.1 + li * 0.2, ln.split(), W / 2, 250 + li * 100, 84, font, grad_word=0 if li == 1 else None)
+    lay.alpha_composite(sub)
+    d = ImageDraw.Draw(lay)
+    # week strip: 7 day dots that fill one by one, then loop
+    kw = ease(t, cfg['t_week'], 0.4)
+    if kw > 0:
+        n = 7; gap = 96; x0 = W / 2 - gap * 3
+        cyc = ((t - cfg['t_week']) / 0.18)
+        for i in range(n):
+            x = x0 + i * gap; on = i <= cyc % 9
+            r = 22
+            d.ellipse((x - r, 480 - r, x + r, 480 + r), outline=(255, 255, 255, int(150 * kw)), width=4,
+                      fill=(GRAD_A + (int(255 * kw),)) if on else None)
+    # two homes + suitcase shuttle
+    kh = ease(t, cfg['t_homes'], 0.5)
+    if kh > 0:
+        _dark_card(lay, (90, 570, W - 90, 1110), 44, kh); d = ImageDraw.Draw(lay)
+        for x, lbl in ((250, cfg['home_a']), (W - 250, cfg['home_b'])):
+            _house(d, x, 790, 120 * (0.7 + 0.3 * kh), (255, 255, 255, int(255 * kh)))
+            d.text((x, 1030), lbl, font=font(40), fill=(255, 255, 255, int(255 * kh)), anchor='mm')
+        for i in range(0, 24, 2):
+            xa = 360 + (W - 720) * i / 24; xb = 360 + (W - 720) * (i + 1) / 24
+            d.line((xa, 880, xb, 880), fill=(255, 255, 255, int(110 * kh)), width=4)
+    ks = ease(t, cfg['t_suitcase'], 0.4)
+    if ks > 0:
+        if t < cfg['t_move']:
+            sx, sy, sc = W / 2, 1060 - 210 * ks, ks
+        else:
+            ph = (t - cfg['t_move']) / 1.6 + 0.5
+            u = 0.5 - 0.5 * math.cos(ph * math.pi)          # ping-pong A <-> B
+            sx = 440 + (W - 880) * u; sy = 850 - 80 * abs(math.sin(ph * math.pi)); sc = 1
+        _suitcase(d, sx, sy, 120 * (0.6 + 0.4 * sc), min(1, ks * 1.5))
+    # forgotten items
+    items = cfg['items']; n = len(items); cw = 270; gap = 30; x0 = (W - n * cw - (n - 1) * gap) / 2
+    for i, (tt, kind, lbl) in enumerate(items):
+        ki = ease(t, tt, 0.35)
+        if ki <= 0: continue
+        x = x0 + i * (cw + gap); y = 1290 + 40 * (1 - ki)
+        _dark_card(lay, (x, y, x + cw, y + 300), 36, ki); d = ImageDraw.Draw(lay)
+        _icon_item(d, kind, x + cw / 2, y + 125, 140, ki, font)
+        d.text((x + cw / 2, y + 255), lbl, font=font(32), fill=(255, 255, 255, int(255 * ki)), anchor='mm')
+        kx = ease(t, tt + 0.35, 0.25)
+        if kx > 0:   # orange 'forgotten' cross badge
+            bx, by = x + cw - 26, y + 26; r = 34 * (0.5 + 0.5 * kx)
+            d.ellipse((bx - r, by - r, bx + r, by + r), fill=ORANGE + (255,))
+            o = 13 * kx
+            d.line((bx - o, by - o, bx + o, by + o), fill=(255, 255, 255, 255), width=7)
+            d.line((bx - o, by + o, bx + o, by - o), fill=(255, 255, 255, 255), width=7)
+    kf = ease(t, cfg['t_forgot'], 0.3)
+    if kf > 0:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, cfg['t_forgot'], cfg['forgot'].split(), W / 2, 1210, 46, font, stagger=0.07, grad_word=0)
+        lay.alpha_composite(sub)
+    return lay
+
+
+def two_rules(t, e, font):
+    """two dark cards at the top: home icon + rule label; e.g. DOM 1 'SUROWE ZASADY' vs DOM 2 'WSZYSTKO WOLNO'"""
+    t0, t1, cards, cy = e
+    a = min(1, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    cw, ch, gap = 430, 250, 40; x0 = (W - 2 * cw - gap) / 2
+    for i, (ct, head, lbl) in enumerate(cards):
+        k = ease(t, ct, 0.4)
+        if k <= 0: continue
+        x = x0 + i * (cw + gap); y = cy - ch / 2 + 30 * (1 - k)
+        _dark_card(lay, (x, y, x + cw, y + ch), 36, a * k); d = ImageDraw.Draw(lay)
+        _house(d, x + 80, y + 85, 40, (255, 255, 255, int(255 * a * k)))
+        d.text((x + 140, y + 80), head, font=font(38), fill=(255, 255, 255, int(200 * a * k)), anchor='lm')
+        fs = 46
+        while fs > 28 and d.textlength(lbl, font=font(fs)) > cw - 60: fs -= 2
+        tl = _grad_text(lbl, font(fs)) if i == 1 else None
+        if tl is not None:
+            tl = _alpha(tl, a * k); lay.alpha_composite(tl, (int(x + cw / 2 - tl.size[0] / 2), int(y + 175 - tl.size[1] / 2)))
+        else:
+            d.text((x + cw / 2, y + 175), lbl, font=font(fs), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    return _shadow(lay)
