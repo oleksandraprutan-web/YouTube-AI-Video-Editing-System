@@ -2211,3 +2211,22 @@ def scene_label_modern(t, e, font):
             d.line((bx - o, by - o, bx + o, by + o), fill=ORANGE + (255,), width=12)
             d.line((bx - o, by + o, bx + o, by - o), fill=ORANGE + (255,), width=12)
     return lay
+
+
+def highlight_text(t, e, font):
+    """big white lines (no card) sliding up one by one; lines flagged hl get an orange marker sweeping behind them"""
+    t0, t1, lines, cy, size = e
+    a = min(1, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    lh = size * 1.35; y0 = cy - lh * (len(lines) - 1) / 2
+    for i, (tt, txt, hl) in enumerate(lines):
+        y = y0 + i * lh; f = font(size); tw = d.textlength(txt, font=f)
+        if hl:
+            km = ease(t, tt + 0.1, 0.35)
+            if km > 0:
+                mw = int((tw + 60) * km); mh = int(size * 1.15)
+                g = _grad(max(2, mw), mh); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, mh - 1), 14, fill=int(255 * a)); g.putalpha(m)
+                lay.alpha_composite(g, (int(W / 2 - tw / 2 - 30), int(y - mh / 2)))
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, tt, txt.split(), W / 2, y, size, font, stagger=0.06)
+        lay.alpha_composite(_alpha(sub, a))
+    return _shadow(lay, 10, 0.6, 5)
