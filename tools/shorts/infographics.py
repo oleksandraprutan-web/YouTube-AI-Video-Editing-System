@@ -2124,3 +2124,90 @@ def palm_label(t, e, font):
     # small pointer toward the palm
     d.polygon([(x - 16, y + h / 2 - 2), (x + 16, y + h / 2 - 2), (x, y + h / 2 + 20)], fill=(ORANGE if style == 'orange' else NAVY) + (int(230 * a * k),))
     return _shadow(lay, 10, 0.5, 5)
+
+
+def vs_cards(t, e, font):
+    """two cards at the top: left (dark) gets an orange strike + small verdict; right (orange gradient) gets the positive verdict"""
+    t0, t1, left, t_l, t_strike, l_verdict, right, t_r, r_verdict, cy = e
+    a = min(1, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    cw, ch, gap = 440, 220, 40; x0 = (W - 2 * cw - gap) / 2
+    kl = ease(t, t_l, 0.4)
+    if kl > 0:
+        x, y = x0, cy - ch / 2 + 30 * (1 - kl)
+        _dark_card(lay, (x, y, x + cw, y + ch), 36, a * kl); d = ImageDraw.Draw(lay)
+        ks = ease(t, t_strike, 0.3); dim = 1 - 0.35 * ks
+        lines = left.split('\n')
+        for j, ln in enumerate(lines):
+            d.text((x + cw / 2, y + ch / 2 - 20 + (j - (len(lines) - 1) / 2) * 54), ln, font=font(44), fill=(255, 255, 255, int(255 * a * kl * dim)), anchor='mm')
+        if ks > 0:
+            sx0, sx1 = x + 40, x + 40 + (cw - 80) * ks
+            d.line((sx0, y + ch / 2 - 20, sx1, y + ch / 2 - 30), fill=ORANGE + (int(255 * a),), width=12)
+            d.text((x + cw / 2, y + ch - 38), l_verdict, font=font(30), fill=ORANGE + (int(255 * a * ks),), anchor='mm')
+    kr = ease(t, t_r, 0.4)
+    if kr > 0:
+        x, y = x0 + cw + gap, cy - ch / 2 + 30 * (1 - kr)
+        g = _grad(cw, ch); m = Image.new('L', (cw, ch)); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 36, fill=int(255 * a * kr)); g.putalpha(m)
+        lay.alpha_composite(g, (int(x), int(y))); d = ImageDraw.Draw(lay)
+        lines = right.split('\n')
+        for j, ln in enumerate(lines):
+            d.text((x + cw / 2, y + ch / 2 - 20 + (j - (len(lines) - 1) / 2) * 54), ln, font=font(44), fill=(255, 255, 255, int(255 * a * kr)), anchor='mm')
+        kv = ease(t, t_r + 0.35, 0.3)
+        if kv > 0:
+            f = font(30); tw = d.textlength(r_verdict, font=f)
+            d.rounded_rectangle((x + cw / 2 - tw / 2 - 24, y + ch - 62, x + cw / 2 + tw / 2 + 24, y + ch - 16), 23, fill=NAVY + (int(255 * a * kv),))
+            d.text((x + cw / 2, y + ch - 38), r_verdict, font=f, fill=(255, 255, 255, int(255 * a * kv)), anchor='mm')
+    return _shadow(lay)
+
+
+def num_list(t, e, font):
+    """stacked rows at the top: filled orange numbered square + white text on a dark card, sliding in one by one"""
+    t0, t1, items, y0 = e
+    a = min(1, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H))
+    rh, gap = 92, 16
+    for i, (tt, txt) in enumerate(items):
+        k = ease(t, tt, 0.4)
+        if k <= 0: continue
+        y = y0 + i * (rh + gap); x = 90 - 80 * (1 - k)
+        f = font(44); tw = ImageDraw.Draw(lay).textlength(txt, font=f)
+        _dark_card(lay, (x, y, x + rh + tw + 70, y + rh), 26, a * k, border=False); d = ImageDraw.Draw(lay)
+        d.rounded_rectangle((x + 10, y + 10, x + rh - 10, y + rh - 10), 20, fill=ORANGE + (int(255 * a * k),))
+        d.text((x + rh / 2, y + rh / 2 + 2), str(i + 1), font=font(46), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+        d.text((x + rh + 30, y + rh / 2 + 2), txt, font=f, fill=(255, 255, 255, int(255 * a * k)), anchor='lm')
+    return _shadow(lay)
+
+
+def scene_label_modern(t, e, font):
+    """orange-placeholder animation (modern): person with a 'NARCYZ' tag, magnifier inspects it, orange cross; kinetic message"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0)
+    sub = Image.new('RGBA', (W, H))
+    for li, (tt, ln) in enumerate(cfg['msg']):
+        _kinetic(sub, t, tt, ln.split(), W / 2, 300 + li * 100, 82, font, grad_word=0 if li == 1 else None)
+    lay.alpha_composite(sub)
+    k = ease(t, t0 + 0.1, 0.4)
+    _dark_card(lay, (90, 560, W - 90, 1460), 48, k); d = ImageDraw.Draw(lay)
+    _person(d, 340, 1130, 300 * (0.8 + 0.2 * k), (255, 255, 255, int(255 * k)))
+    kt = ease(t, t0 + 0.4, 0.4)
+    if kt > 0:
+        tx, ty = 730, 1180 + 20 * math.sin((t - t0) * 2.5)
+        d.line((450, 1080, tx, ty - 60), fill=(255, 255, 255, int(200 * kt)), width=4)
+        f = font(62); tw = d.textlength(cfg['tag'], font=f)
+        g = _grad(int(tw + 72), 120); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, 119), 22, fill=int(255 * kt)); g.putalpha(m)
+        lay.alpha_composite(g, (int(tx - tw / 2 - 36), int(ty - 60))); d = ImageDraw.Draw(lay)
+        d.text((tx, ty + 2), cfg['tag'], font=f, fill=(255, 255, 255, int(255 * kt)), anchor='mm')
+        km = ease(t, cfg['t_lens'], 0.5)
+        km *= 1 - ease(t, cfg['t_x'] - 0.1, 0.3)
+        if km > 0:
+            lx, ly = tx - 40 + 40 * km + 25 * math.sin((t - t0) * 3), ty - 250 + 60 * km
+            d.ellipse((lx - 100, ly - 100, lx + 100, ly + 100), outline=(255, 255, 255, int(255 * km)), width=12)
+            d.line((lx + 72, ly + 72, lx + 140, ly + 140), fill=(255, 255, 255, int(255 * km)), width=22)
+        kx = ease(t, cfg['t_x'], 0.25)
+        if kx > 0:
+            r = 56 * (0.6 + 0.4 * kx); bx, by = tx + tw / 2 + 40, ty - 70
+            d.ellipse((bx - r, by - r, bx + r, by + r), fill=NAVY + (255,), outline=ORANGE + (255,), width=6)
+            o = 26 * kx
+            d.line((bx - o, by - o, bx + o, by + o), fill=ORANGE + (255,), width=12)
+            d.line((bx - o, by + o, bx + o, by - o), fill=ORANGE + (255,), width=12)
+    return lay
