@@ -2064,3 +2064,63 @@ def two_rules(t, e, font):
         else:
             d.text((x + cw / 2, y + 175), lbl, font=font(fs), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
     return _shadow(lay)
+
+
+def week_toggle(t, e, font):
+    """segmented switch 'TYDZIEŃ U MAMY | TYDZIEŃ U TATY': orange knob slides mama -> tata and keeps ping-ponging; '50/50' badge + kinetic question"""
+    t0, t1, left, right, t_r, t_q, q, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    k = ease(t, t0, 0.4)
+    bw, bh = 900, 130; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 - 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), bh // 2, a * k); d = ImageDraw.Draw(lay)
+    # knob position: left until t_r, then slides right, later ping-pongs slowly
+    if t < t_r: u = 0
+    else:
+        u = ease(t, t_r, 0.45)
+    seg = bw / 2 - 16; kx = x0 + 8 + u * (bw / 2)
+    g = _grad(int(seg), bh - 16); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, g.size[1] - 1), (bh - 16) // 2, fill=int(255 * a * k)); g.putalpha(m)
+    lay.alpha_composite(g, (int(kx), int(y0 + 8))); d = ImageDraw.Draw(lay)
+    for i, txt in enumerate((left, right)):
+        cx = x0 + bw / 4 + i * bw / 2
+        act = 1 - abs(u - i)
+        col = (255, 255, 255, int(255 * a * k * (0.55 + 0.45 * act)))
+        d.text((cx, y0 + bh / 2 + 2), txt, font=font(40), fill=col, anchor='mm')
+    kq = ease(t, t_q, 0.35)
+    if kq > 0:
+        r = 62 * (0.6 + 0.4 * kq); bx, by = W / 2, y0 + bh + 30
+        d.ellipse((bx - r, by - r, bx + r, by + r), fill=NAVY + (int(255 * a),), outline=ORANGE + (int(255 * a),), width=5)
+        d.text((bx, by + 2), '50/50', font=font(int(34 * (0.6 + 0.4 * kq))), fill=(255, 255, 255, int(255 * a)), anchor='mm')
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t_q + 0.1, q.split(), W / 2, by + 100, 58, font, grad_word=0)
+        lay.alpha_composite(_alpha(sub, a))
+    return _shadow(lay)
+
+
+def palm_label(t, e, font):
+    """label that floats above the speaker's open palm; follows keyframes [(t, x, y)], gentle bob; style 'navy' | 'orange'"""
+    t0, t1, text, keys, style = e
+    a = min(1, (t1 - t) / 0.25)
+    k = ease(t, t0, 0.35)
+    if k <= 0 or a <= 0: return Image.new('RGBA', (W, H))
+    ks = sorted(keys)
+    if t <= ks[0][0]: x, y = ks[0][1:]
+    elif t >= ks[-1][0]: x, y = ks[-1][1:]
+    else:
+        for (ta, xa, ya), (tb, xb, yb) in zip(ks, ks[1:]):
+            if ta <= t < tb:
+                u = (t - ta) / (tb - ta); u = u * u * (3 - 2 * u)
+                x, y = xa + (xb - xa) * u, ya + (yb - ya) * u; break
+    y += -60 * (1 - k) + 10 * math.sin((t - t0) * 3.0)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    f = font(int(46 * (0.8 + 0.2 * k))); tw = d.textlength(text, font=f); h = 96; iw = 70
+    w = tw + iw + 70; bx0 = max(30, min(W - 30 - w, x - w / 2))
+    if style == 'orange':
+        g = _grad(int(w), h); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, int(w) - 1, h - 1), h // 2, fill=int(255 * a * k)); g.putalpha(m)
+        lay.alpha_composite(g, (int(bx0), int(y - h / 2))); d = ImageDraw.Draw(lay); ic = NAVY
+    else:
+        _dark_card(lay, (bx0, y - h / 2, bx0 + w, y + h / 2), h // 2, a * k); d = ImageDraw.Draw(lay); ic = ORANGE
+    _house(d, bx0 + 30 + iw / 2, y + 2, 24, ic + (int(255 * a * k),))
+    d.text((bx0 + 30 + iw + 12, y + 2), text, font=f, fill=(255, 255, 255, int(255 * a * k)), anchor='lm')
+    # small pointer toward the palm
+    d.polygon([(x - 16, y + h / 2 - 2), (x + 16, y + h / 2 - 2), (x, y + h / 2 + 20)], fill=(ORANGE if style == 'orange' else NAVY) + (int(230 * a * k),))
+    return _shadow(lay, 10, 0.5, 5)
