@@ -2685,3 +2685,110 @@ def scene_division_v2(t, e, font):
                 _person(d, W - 300, y + 120, 80, (255, 255, 255, int(255 * ka)))
                 d.text((W - 248, y + 105), heirs[tgt], font=font(30), fill=ORANGE + (int(255 * ka),), anchor='lm')
     return lay
+
+
+def _gavel(d, gx, gy, s, col):
+    d.polygon([(gx - 0.5 * s, gy - 0.4 * s), (gx + 0.1 * s, gy - s), (gx + 0.5 * s, gy - 0.6 * s), (gx - 0.1 * s, gy)], fill=col)
+    d.line((gx, gy - 0.3 * s, gx + 0.6 * s, gy + 0.4 * s), fill=col, width=max(4, int(0.16 * s)))
+    d.rounded_rectangle((gx - 0.6 * s, gy + 0.4 * s, gx + 0.4 * s, gy + 0.58 * s), 4, fill=col)
+
+
+def _handshake(d, cx, cy, s, col):
+    d.rounded_rectangle((cx - s, cy - 0.15 * s, cx - 0.1 * s, cy + 0.25 * s), int(0.15 * s), fill=col)
+    d.rounded_rectangle((cx + 0.1 * s, cy - 0.15 * s, cx + s, cy + 0.25 * s), int(0.15 * s), fill=col)
+    d.ellipse((cx - 0.38 * s, cy - 0.3 * s, cx + 0.38 * s, cy + 0.4 * s), fill=col)
+    for j in range(3):
+        d.line((cx - 0.2 * s + j * 0.18 * s, cy - 0.15 * s, cx - 0.2 * s + j * 0.18 * s, cy + 0.3 * s), fill=NAVY + (255,), width=max(2, int(0.05 * s)))
+
+
+def decision_fork(t, e, font):
+    """decision tree: question node on top, two branches draw down to 'NIE → A' and 'TAK → B' cards"""
+    t0, t1, q, (tl, lq, la), (tr, rq, ra), cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    k = ease(t, t0, 0.35)
+    f = font(44); tw = d.textlength(q, font=f)
+    ny = cy - 120
+    g = _grad(int(tw + 80), 90); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, 89), 45, fill=int(255 * a * k)); g.putalpha(m)
+    lay.alpha_composite(g, (int(W / 2 - (tw + 80) / 2), int(ny - 45))); d = ImageDraw.Draw(lay)
+    d.text((W / 2, ny + 2), q, font=f, fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    for side, (tt, tag, lbl) in ((-1, (tl, lq, la)), (1, (tr, rq, ra))):
+        kb = ease(t, tt, 0.4)
+        if kb <= 0: continue
+        bx = W / 2 + side * 250; by = cy + 90
+        x1 = W / 2 + side * 250 * kb; y1 = ny + 45 + (by - 60 - ny - 45) * kb
+        d.line((W / 2, ny + 45, W / 2, ny + 70), fill=(255, 255, 255, int(220 * a)), width=6)
+        d.line((W / 2, ny + 70, x1, ny + 70), fill=(255, 255, 255, int(220 * a)), width=6)
+        if kb > 0.5: d.line((bx, ny + 70, bx, by - 60), fill=(255, 255, 255, int(220 * a)), width=6)
+        kc = ease(t, tt + 0.25, 0.3)
+        if kc > 0:
+            cw, ch = 400, 130
+            box = (bx - cw / 2, by - ch / 2 + 20 * (1 - kc), bx + cw / 2, by + ch / 2 + 20 * (1 - kc))
+            if side > 0:
+                g = _grad(cw, ch); m = Image.new('L', (cw, ch)); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 34, fill=int(255 * a * kc)); g.putalpha(m)
+                lay.alpha_composite(g, (int(box[0]), int(box[1])))
+            else:
+                _dark_card(lay, box, 34, a * kc)
+            d = ImageDraw.Draw(lay)
+            d.text((box[0] + 30, box[1] + 38), tag, font=font(28), fill=((255, 255, 255) if side > 0 else ORANGE) + (int(230 * a * kc),), anchor='lm')
+            d.text((bx, box[1] + 88), lbl, font=font(46), fill=(255, 255, 255, int(255 * a * kc)), anchor='mm')
+    return _shadow(lay)
+
+
+def question_no(t, e, font):
+    """dark card with a question; 'NIE' stamp pops at t_no; then an orange answer pill under the card"""
+    t0, t1, q, t_no, no, ans, t_ans, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.35)
+    f = font(52); tw = ImageDraw.Draw(lay).textlength(q, font=f)
+    bw, bh = tw + 120, 150; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 - 60 + 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a * k); d = ImageDraw.Draw(lay)
+    d.text((W / 2, y0 + bh / 2 + 2), q, font=f, fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    kn = ease(t, t_no, 0.2)
+    if kn > 0:
+        s = Image.new('RGBA', (260, 120)); sd = ImageDraw.Draw(s)
+        sd.rounded_rectangle((6, 6, 254, 114), 22, outline=ORANGE + (255,), width=10)
+        sd.text((130, 62), no, font=font(64), fill=ORANGE + (255,), anchor='mm')
+        sc = 1.6 - 0.6 * kn; s = s.resize((int(260 * sc), int(120 * sc))).rotate(-12, expand=True)
+        s = _alpha(s, a * min(1, kn * 2))
+        lay.alpha_composite(s, (int(x0 + bw - s.size[0] / 2 - 20), int(y0 - s.size[1] / 2 + 10)))
+    kp = ease(t, t_ans, 0.3)
+    if kp > 0:
+        d = ImageDraw.Draw(lay); f2 = font(44); pw = d.textlength(ans, font=f2) + 80
+        g = _grad(int(pw), 96); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, 95), 48, fill=int(255 * a * kp)); g.putalpha(m)
+        py = y0 + bh + 40 + 20 * (1 - kp)
+        lay.alpha_composite(g, (int(W / 2 - pw / 2), int(py))); d = ImageDraw.Draw(lay)
+        d.text((W / 2, py + 50), ans, font=f2, fill=(255, 255, 255, int(255 * a * kp)), anchor='mm')
+    return _shadow(lay)
+
+
+def icon_choice(t, e, font):
+    """two icon cards (gavel 'SĄD' / handshake 'NOTARIUSZ'); left dims at t_dim, right lights up with a tick + caption at t_pick"""
+    t0, t1, left, right, t_dim, t_pick, cap, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.35)
+    cw, ch, gap = 380, 260, 50; x0 = (W - 2 * cw - gap) / 2; y0 = cy - ch / 2 + 30 * (1 - k)
+    kd = ease(t, t_dim, 0.4); kp = ease(t, t_pick, 0.35)
+    _dark_card(lay, (x0, y0, x0 + cw, y0 + ch), 40, a * k * (1 - 0.45 * kd)); d = ImageDraw.Draw(lay)
+    _gavel(d, x0 + cw / 2, y0 + 110, 70, (255, 255, 255, int(255 * a * k * (1 - 0.5 * kd))))
+    d.text((x0 + cw / 2, y0 + 210), left, font=font(46), fill=(255, 255, 255, int(255 * a * k * (1 - 0.5 * kd))), anchor='mm')
+    x1 = x0 + cw + gap
+    if kp > 0:
+        g = _grad(cw, ch); m = Image.new('L', (cw, ch)); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 40, fill=int(255 * a * kp)); g.putalpha(m)
+        lay.alpha_composite(g, (int(x1), int(y0)))
+    _dark_card(lay, (x1, y0, x1 + cw, y0 + ch), 40, a * k * (1 - kp)); d = ImageDraw.Draw(lay)
+    dx, dy = x1 + cw / 2, y0 + 105; wc = (255, 255, 255, int(255 * a * k))
+    d.rounded_rectangle((dx - 48, dy - 62, dx + 48, dy + 62), 10, fill=wc)
+    for j in range(3): d.line((dx - 30, dy - 36 + j * 20, dx + 30, dy - 36 + j * 20), fill=NAVY + (int(255 * a * k),), width=5)
+    d.ellipse((dx + 6, dy + 18, dx + 58, dy + 70), fill=NAVY + (int(255 * a * k),), outline=wc, width=4)
+    d.ellipse((dx + 18, dy + 30, dx + 46, dy + 58), fill=ORANGE + (int(255 * a * k),))
+    d.text((x1 + cw / 2, y0 + 210), right, font=font(46), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    if kp > 0:
+        bx, by = x1 + cw - 10, y0 + 10; r = 34 * (0.5 + 0.5 * kp)
+        d.ellipse((bx - r, by - r, bx + r, by + r), fill=NAVY + (int(255 * a),), outline=(255, 255, 255, int(255 * a)), width=4)
+        d.line([(bx - 14, by + 1), (bx - 4, by + 11), (bx + 15, by - 10)], fill=(255, 255, 255, int(255 * a * kp)), width=6, joint='curve')
+    kc = ease(t, t_dim + 2.0, 0.35)
+    if kc > 0 and cap:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t_dim + 2.0, cap.split(), W / 2, y0 + ch + 60, 44, font, stagger=0.06, grad_word=len(cap.split()) - 1)
+        lay.alpha_composite(_alpha(sub, a))
+    return _shadow(lay)
