@@ -2336,9 +2336,10 @@ def neq_cards(t, e, font):
         else:
             g = _grad(cw, ch); m = Image.new('L', (cw, ch)); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 36, fill=int(255 * a * k)); g.putalpha(m)
             lay.alpha_composite(g, (int(x), int(y)))
-        d = ImageDraw.Draw(lay); lines = txt.split('\n')
+        d = ImageDraw.Draw(lay); lines = txt.split('\n'); fz = 44
+        while fz > 26 and max(d.textlength(l, font=font(fz)) for l in lines) > cw - 50: fz -= 2
         for j, ln in enumerate(lines):
-            d.text((x + cw / 2, y + ch / 2 + (j - (len(lines) - 1) / 2) * 54), ln, font=font(44), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+            d.text((x + cw / 2, y + ch / 2 + (j - (len(lines) - 1) / 2) * (fz + 10)), ln, font=font(fz), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
     kn = ease(t, t_neq, 0.3)
     if kn > 0:
         r = 58 * (0.5 + 0.5 * kn); bx = W / 2
@@ -2479,4 +2480,128 @@ def scene_questions_v2(t, e, font):
             d.text((W / 2, y + 470), f'PYTANIE {cur + 1}/{n}', font=font(36), fill=ORANGE + (int(255 * k),), anchor='mm')
             for j, ln in enumerate(txt.split('\n')):
                 d.text((W / 2, y + 570 + j * 76), ln, font=font(64), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+    return lay
+
+
+def step_card(t, e, font):
+    """dark card: filled orange numbered square + title; small chips pop under the title"""
+    t0, t1, num, title, chips_, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.4)
+    bw, bh = 880, 230; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 + 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a * k); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((x0 + 30, y0 + 30, x0 + 200, y0 + 200), 34, fill=ORANGE + (int(255 * a * k),))
+    d.text((x0 + 115, y0 + 118), str(num), font=font(120), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    lines = title.split('\n')
+    for j, ln in enumerate(lines):
+        d.text((x0 + 240, y0 + 55 + j * 52), ln, font=font(44), fill=(255, 255, 255, int(255 * a * k)), anchor='lm')
+    x = x0 + 240
+    for (ct, s) in chips_:
+        kc = ease(t, ct, 0.3)
+        f = font(32); w = d.textlength(s, font=f) + 44
+        if kc > 0:
+            yy = y0 + 182 + 10 * (1 - kc)
+            g = _grad(int(w), 56); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, int(w) - 1, 55), 28, fill=int(255 * a * kc)); g.putalpha(m)
+            lay.alpha_composite(g, (int(x), int(yy - 28))); d = ImageDraw.Draw(lay)
+            d.text((x + w / 2, yy + 1), s, font=f, fill=(255, 255, 255, int(255 * a * kc)), anchor='mm')
+        x += w + 16
+    return _shadow(lay)
+
+
+def _car(d, cx, cy, s, col):
+    d.rounded_rectangle((cx - s, cy - 0.15 * s, cx + s, cy + 0.4 * s), int(0.18 * s), fill=col)
+    d.polygon([(cx - 0.6 * s, cy - 0.15 * s), (cx - 0.35 * s, cy - 0.6 * s), (cx + 0.4 * s, cy - 0.6 * s), (cx + 0.65 * s, cy - 0.15 * s)], fill=col)
+    for wx in (-0.55, 0.55):
+        d.ellipse((cx + wx * s - 0.24 * s, cy + 0.2 * s, cx + wx * s + 0.24 * s, cy + 0.68 * s), fill=NAVY + (255,))
+        d.ellipse((cx + wx * s - 0.12 * s, cy + 0.32 * s, cx + wx * s + 0.12 * s, cy + 0.56 * s), fill=col)
+
+
+def _coins(d, cx, cy, s, col, font):
+    for i in range(3):
+        y = cy + 0.45 * s - i * 0.28 * s
+        d.ellipse((cx - 0.7 * s, y - 0.22 * s, cx + 0.7 * s, y + 0.22 * s), fill=col, outline=NAVY + (255,), width=max(3, int(0.06 * s)))
+    d.text((cx, cy - 0.12 * s), 'zł', font=font(int(0.5 * s)), fill=NAVY + (255,), anchor='mm')
+
+
+def scene_division_modern(t, e, font):
+    """blue-placeholder animation: 'ETAP 2 · DZIAŁ SPADKU'; three asset cards fly to three heirs (dashed links draw)"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0)
+    d = ImageDraw.Draw(lay)
+    k = ease(t, t0, 0.4)
+    d.rounded_rectangle((W / 2 - 80, 140, W / 2 + 80, 300), 34, fill=ORANGE + (int(255 * k),))
+    d.text((W / 2, 222), '2', font=font(120), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+    sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t0 + 0.2, cfg['title'].split(), W / 2, 380, 76, font, grad_word=1); lay.alpha_composite(sub)
+    kq = ease(t, cfg['t_q'], 0.35)
+    if kq > 0:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, cfg['t_q'], cfg['q'].split(), W / 2, 480, 48, font, stagger=0.07); lay.alpha_composite(_alpha(sub, 0.85))
+    d = ImageDraw.Draw(lay)
+    xs = [210, 540, 870]
+    # heirs row
+    kh = ease(t, cfg['t_heirs'], 0.4)
+    for i, x in enumerate(xs):
+        if kh > 0:
+            _person(d, x, 1330, 150 * (0.8 + 0.2 * kh), (255, 255, 255, int(255 * kh)))
+            d.text((x, 1450), cfg['heirs'][i], font=font(34), fill=(255, 255, 255, int(220 * kh)), anchor='mm')
+    # assets: start in a pile at the centre, then each moves to its column
+    for i, (tt, kind, lbl, target) in enumerate(cfg['assets']):
+        ka = ease(t, cfg['t_heirs'] + 0.2 + i * 0.15, 0.4)
+        if ka <= 0: continue
+        km = ease(t, tt, 0.6)
+        sx, sy = xs[i], 680
+        tx, ty = xs[target], 800
+        x = sx + (tx - sx) * km; y = sy + (ty - sy) * km
+        cw, ch = 280, 240
+        _dark_card(lay, (x - cw / 2, y - ch / 2, x + cw / 2, y + ch / 2), 36, ka); d = ImageDraw.Draw(lay)
+        col = (255, 255, 255, int(255 * ka))
+        if kind == 'home': _house(d, x, y - 30, 60, col)
+        elif kind == 'car': _car(d, x, y - 30, 70, col)
+        else: _coins(d, x, y - 30, 70, (255, 178, 90, int(255 * ka)), font)
+        d.text((x, y + 80), lbl, font=font(32), fill=(255, 255, 255, int(255 * ka)), anchor='mm')
+        if km > 0.6:
+            kl = (km - 0.6) / 0.4
+            for j in range(0, 10, 2):
+                ya = ty + 125 + (1180 - ty - 125) * j / 10; yb = ty + 125 + (1180 - ty - 125) * min(1, (j + 1) / 10)
+                if j / 10 <= kl: d.line((tx, ya, tx, yb), fill=ORANGE + (255,), width=6)
+            if kl >= 1:
+                d.polygon([(tx - 18, 1170), (tx + 18, 1170), (tx, 1195)], fill=ORANGE + (255,))
+    return lay
+
+
+def scene_conflict_modern(t, e, font):
+    """orange-placeholder animation: two siblings with a lightning bolt (KONFLIKT), handshake breaks (BRAK POROZUMIENIA), then court gavel card"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0, flip=True)
+    d = ImageDraw.Draw(lay)
+    sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t0 + 0.1, cfg['title'].split(), W / 2, 300, 66, font, grad_word=len(cfg['title'].split()) - 1); lay.alpha_composite(sub)
+    d = ImageDraw.Draw(lay)
+    k = ease(t, t0 + 0.2, 0.4)
+    _dark_card(lay, (90, 450, W - 90, 1050), 48, k); d = ImageDraw.Draw(lay)
+    shake = 8 * math.sin((t - t0) * 30) * ease(t, cfg['t_conflict'], 0.2) * (1 - ease(t, cfg['t_conflict'] + 0.8, 0.3))
+    for x in (290, 790):
+        _person(d, x + (shake if x < 540 else -shake), 830, 220 * (0.8 + 0.2 * k), (255, 255, 255, int(255 * k)))
+    kc = ease(t, cfg['t_conflict'], 0.25)
+    if kc > 0:
+        cx, cy = W / 2, 720; s = 90 * (0.5 + 0.5 * kc)
+        bolt = [(cx + 0.2 * s, cy - s), (cx - 0.45 * s, cy + 0.1 * s), (cx - 0.02 * s, cy + 0.1 * s), (cx - 0.25 * s, cy + s), (cx + 0.45 * s, cy - 0.2 * s), (cx + 0.02 * s, cy - 0.2 * s)]
+        d.polygon(bolt, fill=ORANGE + (255,))
+        d.text((W / 2, 980), cfg['l_conflict'], font=font(50), fill=ORANGE + (int(255 * kc),), anchor='mm')
+    kb = ease(t, cfg['t_break'], 0.3)
+    if kb > 0:
+        f = font(44); s = cfg['l_break']; tw = d.textlength(s, font=f)
+        y = 1150 + 20 * (1 - kb)
+        _dark_card(lay, (W / 2 - tw / 2 - 50, y - 50, W / 2 + tw / 2 + 50, y + 50), 50, kb); d = ImageDraw.Draw(lay)
+        d.text((W / 2, y + 2), s, font=f, fill=(255, 255, 255, int(255 * kb)), anchor='mm')
+    kg = ease(t, cfg['t_court'], 0.35)
+    if kg > 0:
+        y = 1330 + 30 * (1 - kg); bw, bh = 700, 170
+        g = _grad(bw, bh); m = Image.new('L', (bw, bh)); ImageDraw.Draw(m).rounded_rectangle((0, 0, bw - 1, bh - 1), 44, fill=int(255 * kg)); g.putalpha(m)
+        lay.alpha_composite(g, (int(W / 2 - bw / 2), int(y))); d = ImageDraw.Draw(lay)
+        # gavel icon
+        gx, gy = W / 2 - bw / 2 + 85, y + bh / 2 + 10
+        hd = [(gx - 50, gy - 40), (gx + 10, gy - 100), (gx + 50, gy - 60), (gx - 10, gy)]
+        d.polygon(hd, fill=NAVY + (int(255 * kg),))
+        d.line((gx + 0, gy - 30, gx + 60, gy + 40), fill=NAVY + (int(255 * kg),), width=16)
+        d.rounded_rectangle((gx - 60, gy + 40, gx + 40, gy + 58), 6, fill=NAVY + (int(255 * kg),))
+        d.text((W / 2 + 65, y + bh / 2 + 2), cfg['l_court'], font=font(50), fill=(255, 255, 255, int(255 * kg)), anchor='mm')
     return lay

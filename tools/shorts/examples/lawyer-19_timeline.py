@@ -8,11 +8,11 @@ SFX_GAIN_DB = -4
 
 ZOOMS = [(0, 1.0)]
 CUTS = [6.70, 14.57, 24.83, 29.30]
-CONSENTS = [(0.30, 5.35, [0.48, 1.00], 'ROZWÓD', 1.28, 'SĄD NIE ZAPYTA?', 3.44, 240)]
+CONSENTS = [(0.30, 5.35, [0.48, 1.00], 'ROZWÓD', 1.28, 'SĄD NIE ZAPYTA?', 3.44, 370)]
 BEHIND = [(5.42, 6.68, ['NIC BARDZIEJ', 'MYLNEGO'], 470, (244, 122, 58), 118),
           (36.78, 38.50, ['PRZYGOTUJ', 'SIĘ'], 470, (244, 122, 58), 128),
           (8.12, 9.90, ['BEZ ORZEKANIA', 'O WINIE'], 470, (255, 255, 255), 108)]
-COURTS = [(9.96, 14.50, 'SĄD MUSI USTALIĆ', [(11.12, 'TRWAŁY I ZUPEŁNY'), (12.98, 'ROZKŁAD POŻYCIA')], 'MAŁŻEŃSKIEGO', 13.84, 290)]
+COURTS = [(9.96, 14.50, 'SĄD MUSI USTALIĆ', [(11.12, 'TRWAŁY I ZUPEŁNY'), (12.98, 'ROZKŁAD POŻYCIA')], 'MAŁŻEŃSKIEGO', 13.84, 450)]
 SCENES = [(14.57, 24.83, {'fn': 'scene_questions_v2', 'style': 'grid', 'title': 'SĄD\nZAPYTA', 'items': [
            (16.66, 'heart', 'CZY NADAL\nKOCHASZ?'), (18.34, 'home', 'CZY MIESZKACIE\nRAZEM?'),
            (19.70, 'broken', 'CO DOPROWADZIŁO\nDO ROZPADU?'), (22.30, 'ring', 'CZY RATOWALIŚCIE\nMAŁŻEŃSTWO?')]})]
