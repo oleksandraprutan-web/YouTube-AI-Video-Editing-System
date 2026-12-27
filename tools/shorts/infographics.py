@@ -2605,3 +2605,83 @@ def scene_conflict_modern(t, e, font):
         d.rounded_rectangle((gx - 60, gy + 40, gx + 40, gy + 58), 6, fill=NAVY + (int(255 * kg),))
         d.text((W / 2 + 65, y + bh / 2 + 2), cfg['l_court'], font=font(50), fill=(255, 255, 255, int(255 * kg)), anchor='mm')
     return lay
+
+
+def _asset_icon(d, kind, x, y, s, a, font):
+    col = (255, 255, 255, int(255 * a))
+    if kind == 'home': _house(d, x, y, 0.85 * s, col)
+    elif kind == 'car': _car(d, x, y, s, col)
+    else: _coins(d, x, y, s, (255, 178, 90, int(255 * a)), font)
+
+
+def scene_division_v2(t, e, font):
+    """variants of the asset-division scene: style 'pie' | 'box' | 'rows'"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0); st = cfg['style']
+    d = ImageDraw.Draw(lay); k = ease(t, t0, 0.4)
+    d.rounded_rectangle((W / 2 - 80, 140, W / 2 + 80, 300), 34, fill=ORANGE + (int(255 * k),))
+    d.text((W / 2, 222), '2', font=font(120), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+    sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t0 + 0.2, cfg['title'].split(), W / 2, 380, 76, font, grad_word=1); lay.alpha_composite(sub)
+    if ease(t, cfg['t_q'], 0.35) > 0:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, cfg['t_q'], cfg['q'].split(), W / 2, 480, 48, font, stagger=0.07); lay.alpha_composite(_alpha(sub, 0.85))
+    d = ImageDraw.Draw(lay); assets = cfg['assets']; heirs = cfg['heirs']
+    if st == 'pie':
+        cx, cy, R = W / 2, 1000, 330
+        kp = ease(t, cfg['t_heirs'], 0.6)
+        if kp > 0:
+            d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(10, 20, 100, 255), outline=(255, 255, 255, int(120 * kp)), width=4)
+            for i, (tt, kind, lbl, tgt) in enumerate(assets):
+                ks = ease(t, tt, 0.45)
+                a0 = -90 + i * 120; a1 = a0 + 120 * max(0.001, ks)
+                if ks > 0:
+                    pie = Image.new('L', (W, H)); ImageDraw.Draw(pie).pieslice((cx - R, cy - R, cx + R, cy + R), a0, a1, fill=255)
+                    g = _grad(W, H) if i % 2 == 0 else Image.new('RGBA', (W, H), (16, 34, 130, 255))
+                    g.putalpha(pie); lay.alpha_composite(g); d = ImageDraw.Draw(lay)
+                    am = math.radians(a0 + 60)
+                    px, py = cx + 0.56 * R * math.cos(am), cy + 0.56 * R * math.sin(am)
+                    _asset_icon(d, kind, px, py - 45, 50, ks, font)
+                    d.text((px, py + 25), lbl, font=font(30), fill=(255, 255, 255, int(255 * ks)), anchor='mm')
+                    d.text((px, py + 68), heirs[tgt], font=font(36), fill=(NAVY if i % 2 == 0 else ORANGE) + (int(255 * ks),), anchor='mm')
+            for i in range(3):   # separators
+                am = math.radians(-90 + i * 120)
+                d.line((cx, cy, cx + R * math.cos(am), cy + R * math.sin(am)), fill=NAVY + (int(255 * kp),), width=8)
+    elif st == 'box':
+        xs = [210, 540, 870]; kh = ease(t, cfg['t_heirs'], 0.4)
+        for i, x in enumerate(xs):   # heir cards at the bottom
+            if kh <= 0: continue
+            _dark_card(lay, (x - 150, 1150, x + 150, 1500), 40, kh); d = ImageDraw.Draw(lay)
+            _person(d, x, 1300, 100, (255, 255, 255, int(255 * kh)))
+            d.text((x, 1450), heirs[i], font=font(36), fill=(255, 255, 255, int(255 * kh)), anchor='mm')
+        # inheritance box (open top)
+        bx, by = W / 2, 720
+        d.rounded_rectangle((bx - 170, by - 40, bx + 170, by + 120), 24, fill=ORANGE + (int(255 * k),))
+        d.rectangle((bx - 190, by - 70, bx + 190, by - 30), fill=(255, 178, 90, int(255 * k)))
+        d.text((bx, by + 45), 'SPADEK', font=font(50), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+        for i, (tt, kind, lbl, tgt) in enumerate(assets):
+            km = ease(t, tt, 0.7)
+            if km <= 0: continue
+            tx, ty = xs[tgt], 1060
+            x = bx + (tx - bx) * km; y = by - 150 + (ty - by + 150) * km - 260 * math.sin(math.pi * km)
+            _asset_icon(d, kind, x, y, 60, 1, font)
+            if km > 0.95:
+                f = font(30); tw = d.textlength(lbl, font=f)
+                d.rounded_rectangle((tx - tw / 2 - 20, ty + 45, tx + tw / 2 + 20, ty + 85), 20, fill=NAVY + (255,))
+                d.text((tx, ty + 66), lbl, font=f, fill=ORANGE + (255,), anchor='mm')
+    else:   # rows: asset -> heir
+        for i, (tt, kind, lbl, tgt) in enumerate(assets):
+            kr = ease(t, tt, 0.4)
+            if kr <= 0: continue
+            y = 640 + i * 260; x = 90 + 100 * (1 - kr)
+            _dark_card(lay, (x, y, W - 90, y + 210), 44, kr); d = ImageDraw.Draw(lay)
+            g = _grad(160, 160); m = Image.new('L', (160, 160)); ImageDraw.Draw(m).rounded_rectangle((0, 0, 159, 159), 34, fill=int(255 * kr)); g.putalpha(m)
+            lay.alpha_composite(g, (int(x + 25), int(y + 25))); d = ImageDraw.Draw(lay)
+            _asset_icon(d, kind, x + 105, y + 100, 55, kr, font)
+            d.text((x + 210, y + 105), lbl, font=font(40), fill=(255, 255, 255, int(255 * kr)), anchor='lm')
+            ka = ease(t, tt + 0.35, 0.3)
+            if ka > 0:
+                ax = W - 380
+                d.line((ax - 40, y + 105, ax - 40 + 60 * ka, y + 105), fill=ORANGE + (255,), width=8)
+                d.polygon([(ax + 30 * ka, y + 105), (ax + 30 * ka - 18, y + 88), (ax + 30 * ka - 18, y + 122)], fill=ORANGE + (255,))
+                _person(d, W - 300, y + 120, 80, (255, 255, 255, int(255 * ka)))
+                d.text((W - 248, y + 105), heirs[tgt], font=font(30), fill=ORANGE + (int(255 * ka),), anchor='lm')
+    return lay

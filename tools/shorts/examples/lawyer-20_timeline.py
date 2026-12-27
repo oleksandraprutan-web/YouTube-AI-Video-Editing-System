@@ -8,17 +8,17 @@ SFX_GAIN_DB = -4
 
 ZOOMS = [(0, 1.0)]
 CUTS = [8.40, 12.40, 18.60, 28.93, 36.37, 44.43]
-COURTS = [(0.30, 7.10, 'POSTANOWIENIE SĄDU', [(1.66, 'STWIERDZENIE NABYCIA'), (2.64, 'SPADKU PO RODZICU')], 'WSZYSTKO ZAŁATWIONE?', 4.62, 390)]
-BEHIND = [(7.40, 8.38, ['NIEKONIECZNIE'], 470, (244, 122, 58), 100)]
-FOURS = [(9.40, 12.38, [11.56, 11.72], 'DWA ETAPY', 11.80, 380)]
-STEPS = [(12.50, 18.55, 1, 'POTWIERDZENIE\nDZIEDZICZENIA', [(16.56, 'KTO?'), (17.62, 'W JAKIEJ CZĘŚCI?')], 400)]
+COURTS = [(0.30, 7.10, 'POSTANOWIENIE SĄDU', [(1.66, 'STWIERDZENIE NABYCIA'), (2.64, 'SPADKU PO RODZICU')], 'WSZYSTKO ZAŁATWIONE?', 4.62, 290)]
+BEHIND = [(7.40, 8.38, ['NIEKONIECZNIE'], 380, (244, 122, 58), 100)]
+FOURS = [(9.40, 12.38, [11.56, 11.72], 'DWA ETAPY', 11.80, 290)]
+STEPS = [(12.50, 18.55, 1, 'POTWIERDZENIE\nDZIEDZICZENIA', [(16.56, 'KTO?'), (17.62, 'W JAKIEJ CZĘŚCI?')], 300)]
 SCENES = [(18.60, 28.93, {'fn': 'scene_division_modern', 'title': 'DZIAŁ SPADKU', 't_q': 20.76, 'q': 'KTO CO DOSTANIE?',
            't_heirs': 21.34, 'heirs': ['BRAT', 'TY', 'SIOSTRA'],
            'assets': [(23.32, 'home', 'MIESZKANIE', 1), (24.52, 'car', 'SAMOCHÓD', 0), (25.76, 'cash', 'PIENIĄDZE', 2)]}),
           (28.93, 36.37, {'fn': 'scene_conflict_modern', 'title': 'MIĘDZY RODZEŃSTWEM', 't_conflict': 31.28, 'l_conflict': 'KONFLIKT',
            't_break': 32.54, 'l_break': 'BRAK POROZUMIENIA', 't_court': 35.08, 'l_court': 'WNIOSEK DO SĄDU'})]
 VS = [(37.10, 44.30, 'SĄD', 37.86, 99, '', 'NOTARIUSZ', 43.56, 'GDY WSZYSCY ZGODNI', 480)]
-NEQS = [(45.40, 50.95, 'POTWIERDZENIE\nDZIEDZICZENIA', 45.86, 'PODZIAŁ\nMAJĄTKU', 48.70, 47.28, 480)]
+NEQS = [(45.40, 50.95, 'POTWIERDZENIE\nDZIEDZICZENIA', 45.86, 'PODZIAŁ\nMAJĄTKU', 48.70, 47.28, 400)]
 
 SFX = [('pop1.wav', 0.32, -21, 'start'), ('click1.wav', 1.66, -22, 'start'), ('click1.wav', 2.64, -22, 'start'), ('pop2.wav', 4.62, -21, 'start'),
        ('pop_low.wav', 7.48, -19, 'start'),
