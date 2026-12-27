@@ -2390,3 +2390,93 @@ def scene_questions_modern(t, e, font):
         d.ellipse((bx - r, by - r, bx + r, by + r), outline=ORANGE + (int(255 * k),), width=5)
         d.text((bx, by + 2), '?', font=font(44), fill=ORANGE + (int(255 * k),), anchor='mm')
     return lay
+
+
+def switch_card(t, e, font):
+    """dark card with a label and an iOS-style switch that flips ON (orange) -> OFF at t_off; caption under"""
+    t0, t1, label, t_off, caption, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.4)
+    f = font(46); tw = ImageDraw.Draw(lay).textlength(label, font=f)
+    bw, bh = tw + 300, 140; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 + 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a * k); d = ImageDraw.Draw(lay)
+    ko = ease(t, t_off, 0.3)
+    d.text((x0 + 50, y0 + bh / 2 + 2), label, font=f, fill=(255, 255, 255, int(255 * a * k * (1 - 0.35 * ko))), anchor='lm')
+    sw, sh = 150, 80; sx = x0 + bw - 50 - sw; sy = y0 + bh / 2 - sh / 2
+    col = tuple(int(ORANGE[i] + ((90, 96, 130)[i] - ORANGE[i]) * ko) for i in range(3))
+    d.rounded_rectangle((sx, sy, sx + sw, sy + sh), sh // 2, fill=col + (int(255 * a * k),))
+    kx = sx + sw - sh / 2 - (sw - sh) * ko
+    d.ellipse((kx - 32, sy + 8, kx + 32, sy + sh - 8), fill=(255, 255, 255, int(255 * a * k)))
+    if ko > 0 and caption:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t_off + 0.1, caption.split(), W / 2, y0 + bh + 60, 44, font, stagger=0.06, grad_word=0)
+        lay.alpha_composite(_alpha(sub, a))
+    return _shadow(lay)
+
+
+def scene_questions_v2(t, e, font):
+    """blue-placeholder variants of the court-questions scene: style 'chat' | 'grid' | 'one'"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0); st = cfg['style']; items = cfg['items']
+    sub = Image.new('RGBA', (W, H))
+    for li, ln in enumerate(cfg['title'].split('\n')):
+        _kinetic(sub, t, t0 + 0.1 + li * 0.2, ln.split(), W / 2, 250 + li * 100, 84, font, grad_word=0 if li == 1 else None)
+    lay.alpha_composite(sub); d = ImageDraw.Draw(lay)
+    if st == 'chat':
+        # judge avatar + incoming bubbles stacking upward like a messenger
+        shown = [it for it in items if t >= it[0]]
+        y = 1560
+        for idx, (tt, kind, txt) in enumerate(reversed(shown)):
+            k = ease(t, tt, 0.3)
+            lines = txt.replace('\n', ' ').split(' ')
+            # wrap into 2 lines max
+            mid = len(lines) // 2 + (len(lines) % 2)
+            rows = [' '.join(lines[:mid]), ' '.join(lines[mid:])] if len(lines) > 2 else [' '.join(lines)]
+            f = font(48); bw = max(d.textlength(r, font=f) for r in rows) + 80; bh = 60 * len(rows) + 50
+            y -= bh + 34
+            x = 230 - 60 * (1 - k)
+            if idx == 0:
+                g = _grad(int(bw), int(bh)); m = Image.new('L', g.size); ImageDraw.Draw(m).rounded_rectangle((0, 0, g.size[0] - 1, g.size[1] - 1), 40, fill=int(255 * k)); g.putalpha(m)
+                lay.alpha_composite(g, (int(x), int(y)))
+            else:
+                _dark_card(lay, (x, y, x + bw, y + bh), 40, 1, border=False)
+            d = ImageDraw.Draw(lay)
+            for j, r in enumerate(rows):
+                d.text((x + 40, y + 25 + 30 + j * 60), r, font=f, fill=(255, 255, 255, int(255 * k)), anchor='lm')
+        if shown:
+            ay = 1560 - 60
+            d.ellipse((90, ay - 60, 210, ay + 60), fill=NAVY + (255,), outline=ORANGE + (255,), width=5)
+            d.text((150, ay + 4), '§', font=font(70), fill=ORANGE + (255,), anchor='mm')
+    elif st == 'grid':
+        cw, chh, gap = 430, 420, 40; x0 = (W - 2 * cw - gap) / 2; y0 = 560
+        for i, (tt, kind, txt) in enumerate(items):
+            k = ease(t, tt, 0.4)
+            if k <= 0: continue
+            x = x0 + (i % 2) * (cw + gap); y = y0 + (i // 2) * (chh + gap)
+            s = 0.85 + 0.15 * k; cx, cy = x + cw / 2, y + chh / 2
+            box = (cx - cw / 2 * s, cy - chh / 2 * s, cx + cw / 2 * s, cy + chh / 2 * s)
+            _dark_card(lay, box, 44, k); d = ImageDraw.Draw(lay)
+            g = _grad(170, 170); m = Image.new('L', (170, 170)); ImageDraw.Draw(m).ellipse((0, 0, 169, 169), fill=int(255 * k)); g.putalpha(m)
+            lay.alpha_composite(g, (int(cx - 85), int(y + 50))); d = ImageDraw.Draw(lay)
+            _qicon(d, kind, cx, y + 135, 48, k)
+            fz = 42
+            while fz > 26 and max(d.textlength(ln, font=font(fz)) for ln in txt.split('\n')) > cw - 50: fz -= 2
+            for j, ln in enumerate(txt.split('\n')):
+                d.text((cx, y + 285 + j * (fz + 12)), ln, font=font(fz), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+    else:   # one big card at a time + progress dots
+        cur = max([i for i, it in enumerate(items) if t >= it[0]] or [-1])
+        n = len(items)
+        for i in range(n):
+            x = W / 2 + (i - (n - 1) / 2) * 70
+            on = i <= cur
+            d.rounded_rectangle((x - 24, 470, x + 24, 482), 6, fill=(ORANGE if on else (255, 255, 255)) + ((255,) if on else (70,)))
+        if cur >= 0:
+            tt, kind, txt = items[cur]; k = ease(t, tt, 0.4)
+            y = 600 + 60 * (1 - k)
+            _dark_card(lay, (110, y, W - 110, y + 820), 56, k); d = ImageDraw.Draw(lay)
+            g = _grad(300, 300); m = Image.new('L', (300, 300)); ImageDraw.Draw(m).ellipse((0, 0, 299, 299), fill=int(255 * k)); g.putalpha(m)
+            lay.alpha_composite(g, (int(W / 2 - 150), int(y + 90))); d = ImageDraw.Draw(lay)
+            _qicon(d, kind, W / 2, y + 240, 86, k)
+            d.text((W / 2, y + 470), f'PYTANIE {cur + 1}/{n}', font=font(36), fill=ORANGE + (int(255 * k),), anchor='mm')
+            for j, ln in enumerate(txt.split('\n')):
+                d.text((W / 2, y + 570 + j * 76), ln, font=font(64), fill=(255, 255, 255, int(255 * k)), anchor='mm')
+    return lay

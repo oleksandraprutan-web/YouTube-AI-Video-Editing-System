@@ -94,3 +94,5 @@
 - https://www.instagram.com/p/DejjZuItIrV/
 - https://www.instagram.com/p/DegfRBcNoGy/
 - https://www.instagram.com/p/DebUkHWhMN9/
+
+- Верхние плашки не выше ~y 400 (в ленте Reels/TikTok верх перекрывает интерфейс): центр верхних элементов ~470–520, но всё ещё над головой. (видео 19)

@@ -16,8 +16,8 @@ COURTS = [(9.96, 14.50, 'SĄD MUSI USTALIĆ', [(11.12, 'TRWAŁY I ZUPEŁNY'), (1
 SCENES = [(14.57, 24.83, {'fn': 'scene_questions_modern', 'title': 'SĄD\nZAPYTA', 'items': [
            (16.66, 'heart', 'CZY NADAL\nKOCHASZ?'), (18.34, 'home', 'CZY MIESZKACIE\nRAZEM?'),
            (19.70, 'broken', 'CO DOPROWADZIŁO\nDO ROZPADU?'), (22.30, 'ring', 'CZY RATOWALIŚCIE\nMAŁŻEŃSTWO?')]})]
-HILITES = [(25.60, 29.15, [(25.72, 'SĄD WERYFIKUJE', False), (27.34, 'SZANSĘ NA ODBUDOWĘ', True)], 300, 60)]
-NEQS = [(30.40, 34.60, 'ZGODNA\nDECYZJA', 30.66, 'ROZWÓD', 32.18, 33.16, 300)]
+HILITES = [(25.60, 29.15, [(25.72, 'SĄD WERYFIKUJE', False), (27.34, 'SZANSĘ NA ODBUDOWĘ', True)], 500, 60)]
+NEQS = [(30.40, 34.60, 'ZGODNA\nDECYZJA', 30.66, 'ROZWÓD', 32.18, 33.16, 510)]
 
 SFX = [('pop1.wav', 0.32, -21, 'start'), ('click1.wav', 0.48, -22, 'start'), ('click1.wav', 1.00, -22, 'start'), ('pop2.wav', 1.28, -21, 'start'), ('pop_low.wav', 3.44, -20, 'start'),
        ('pop_low.wav', 5.42, -19, 'start'),
