@@ -2291,3 +2291,102 @@ def court_card(t, e, font):
         lay.alpha_composite(g, (int(W / 2 - (tw + 60) / 2), int(py - 35))); d = ImageDraw.Draw(lay)
         d.text((W / 2, py + 1), pill, font=f, fill=(255, 255, 255, int(255 * a * kp)), anchor='mm')
     return _shadow(lay)
+
+
+def consent_card(t, e, font):
+    """dark card: two people get orange tick badges one by one + label; then a kinetic question under the card"""
+    t0, t1, ticks, label, t_label, q, t_q, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); k = ease(t, t0, 0.4)
+    bw, bh = 760, 230; x0 = W / 2 - bw / 2; y0 = cy - bh / 2 + 30 * (1 - k)
+    _dark_card(lay, (x0, y0, x0 + bw, y0 + bh), 40, a * k); d = ImageDraw.Draw(lay)
+    for i, tt in enumerate(ticks):
+        px = x0 + 105 + i * 140; py = y0 + 140
+        _person(d, px, py, 100, (255, 255, 255, int(255 * a * k)))
+        kt = ease(t, tt, 0.3)
+        if kt > 0:
+            bx, by = px + 42, py - 95; r = 26 * (0.5 + 0.5 * kt)
+            d.ellipse((bx - r, by - r, bx + r, by + r), fill=ORANGE + (int(255 * a),))
+            d.line([(bx - 11, by + 1), (bx - 3, by + 9), (bx + 12, by - 8)], fill=(255, 255, 255, int(255 * a * kt)), width=6, joint='curve')
+    kl = ease(t, t_label, 0.35)
+    if kl > 0:
+        tl = _grad_text(label, font(58)); tl = _alpha(tl, a * kl)
+        lay.alpha_composite(tl, (int(x0 + 525 - tl.size[0] / 2), int(y0 + bh / 2 - tl.size[1] / 2 - 22)))
+        d = ImageDraw.Draw(lay)
+        d.text((x0 + 525, y0 + bh / 2 + 48), 'OBOJE CHCECIE', font=font(34), fill=(255, 255, 255, int(200 * a * kl)), anchor='mm')
+    kq = ease(t, t_q, 0.3)
+    if kq > 0:
+        sub = Image.new('RGBA', (W, H)); _kinetic(sub, t, t_q, q.split(), W / 2, y0 + bh + 70, 56, font, stagger=0.07, grad_word=len(q.split()) - 1)
+        lay.alpha_composite(_alpha(sub, a))
+    return _shadow(lay)
+
+
+def neq_cards(t, e, font):
+    """two cards side by side with an orange '≠' badge popping between them"""
+    t0, t1, left, t_l, right, t_r, t_neq, cy = e
+    a = min(1, (t - t0) / 0.25, (t1 - t) / 0.25)
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
+    cw, ch, gap = 410, 200, 110; x0 = (W - 2 * cw - gap) / 2
+    for i, (txt, tt) in enumerate(((left, t_l), (right, t_r))):
+        k = ease(t, tt, 0.4)
+        if k <= 0: continue
+        x = x0 + i * (cw + gap); y = cy - ch / 2 + 30 * (1 - k)
+        if i == 0:
+            _dark_card(lay, (x, y, x + cw, y + ch), 36, a * k)
+        else:
+            g = _grad(cw, ch); m = Image.new('L', (cw, ch)); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 36, fill=int(255 * a * k)); g.putalpha(m)
+            lay.alpha_composite(g, (int(x), int(y)))
+        d = ImageDraw.Draw(lay); lines = txt.split('\n')
+        for j, ln in enumerate(lines):
+            d.text((x + cw / 2, y + ch / 2 + (j - (len(lines) - 1) / 2) * 54), ln, font=font(44), fill=(255, 255, 255, int(255 * a * k)), anchor='mm')
+    kn = ease(t, t_neq, 0.3)
+    if kn > 0:
+        r = 58 * (0.5 + 0.5 * kn); bx = W / 2
+        d.ellipse((bx - r, cy - r, bx + r, cy + r), fill=NAVY + (int(255 * a),), outline=ORANGE + (int(255 * a),), width=6)
+        d.text((bx, cy + 2), '≠', font=font(int(80 * (0.5 + 0.5 * kn))), fill=ORANGE + (int(255 * a),), anchor='mm')
+    return _shadow(lay)
+
+
+def _qicon(d, kind, cx, cy, s, a):
+    c = (255, 255, 255, int(255 * a))
+    if kind == 'heart':
+        d.ellipse((cx - s, cy - 0.7 * s, cx, cy + 0.2 * s), fill=c); d.ellipse((cx, cy - 0.7 * s, cx + s, cy + 0.2 * s), fill=c)
+        d.polygon([(cx - 0.97 * s, cy - 0.1 * s), (cx + 0.97 * s, cy - 0.1 * s), (cx, cy + 0.95 * s)], fill=c)
+    elif kind == 'home':
+        _house(d, cx, cy + 0.1 * s, 0.85 * s, c)
+    elif kind == 'broken':
+        _qicon(d, 'heart', cx, cy, s, a)
+        d.line([(cx + 0.05 * s, cy - 0.55 * s), (cx - 0.2 * s, cy - 0.1 * s), (cx + 0.15 * s, cy + 0.2 * s), (cx - 0.05 * s, cy + 0.8 * s)], fill=NAVY + (255,), width=max(4, int(0.16 * s)))
+    elif kind == 'ring':   # lifebuoy
+        d.ellipse((cx - s, cy - s, cx + s, cy + s), outline=c, width=int(0.38 * s))
+        for ang in (45, 135, 225, 315):
+            r0, r1 = 0.62 * s, 1.0 * s; ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            d.line((cx + r0 * ca, cy + r0 * sa, cx + r1 * ca, cy + r1 * sa), fill=ORANGE + (int(255 * a),), width=int(0.3 * s))
+
+
+def scene_questions_modern(t, e, font):
+    """blue-placeholder animation: 'PYTANIA SĄDU' title + gavel badge, four question cards slide in one by one with icons"""
+    t0, t1, cfg = e
+    lay = _modern_bg(t, t0)
+    sub = Image.new('RGBA', (W, H))
+    for li, ln in enumerate(cfg['title'].split('\n')):
+        _kinetic(sub, t, t0 + 0.1 + li * 0.2, ln.split(), W / 2, 250 + li * 100, 84, font, grad_word=0 if li == 1 else None)
+    lay.alpha_composite(sub)
+    items = cfg['items']; ch, gap = 200, 34; y0 = 520
+    for i, (tt, kind, txt) in enumerate(items):
+        k = ease(t, tt, 0.4)
+        if k <= 0: continue
+        y = y0 + i * (ch + gap); x = 90 + 120 * (1 - k)
+        _dark_card(lay, (x, y, W - 90, y + ch), 40, k); d = ImageDraw.Draw(lay)
+        # icon tile
+        g = _grad(150, 150); m = Image.new('L', (150, 150)); ImageDraw.Draw(m).rounded_rectangle((0, 0, 149, 149), 32, fill=int(255 * k)); g.putalpha(m)
+        lay.alpha_composite(g, (int(x + 25), int(y + 25))); d = ImageDraw.Draw(lay)
+        _qicon(d, kind, x + 100, y + 100, 42, k)
+        lines = txt.split('\n')
+        for j, ln in enumerate(lines):
+            d.text((x + 205, y + ch / 2 + (j - (len(lines) - 1) / 2) * 56), ln, font=font(46), fill=(255, 255, 255, int(255 * k)), anchor='lm')
+        # question mark badge
+        r = 34; bx, by = W - 140, y + ch / 2
+        d.ellipse((bx - r, by - r, bx + r, by + r), outline=ORANGE + (int(255 * k),), width=5)
+        d.text((bx, by + 2), '?', font=font(44), fill=ORANGE + (int(255 * k),), anchor='mm')
+    return lay
